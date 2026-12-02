@@ -30,6 +30,7 @@
   var API_ORIGIN = /(^|\.)youcan\.win$/i.test(window.location.hostname) ? '' : 'https://youcan.win';
   var API_ENDPOINT = API_ORIGIN + '/api/wheel/api/v1/WheelsSite/wheels/623';
   var ASSET_ENDPOINT = API_ORIGIN + '/api/cmsgateway/api/v1.0/AssetsSite/';
+  var CARD_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/Narek1990/youcanwin@main/assets/wheel-calendar';
   var STORAGE_KEY = 'youcanwin:wheel-calendar:623:used-days';
   var SOURCE_HIDDEN_CLASS = 'youcanwin-wheel-calendar-source-hidden';
   var CALENDAR_HIDDEN_CLASS = 'youcanwin-wheel-calendar-hidden';
@@ -181,6 +182,7 @@
     card.type = 'button';
     card.className = 'youcanwin-calendar-day day-' + day;
     card.dataset.day = String(day);
+    card.setAttribute('aria-label', 'Day ' + day);
     card.innerHTML = [
       '<span class="youcanwin-day-status" aria-hidden="true"></span>',
       '<span class="youcanwin-day-art" aria-hidden="true"></span>',
@@ -189,21 +191,19 @@
     ].join('');
     card.querySelector('.youcanwin-day-number').textContent = String(day);
     card.addEventListener('click', function () { handleDayClick(day); });
+    setCardArtwork(card, day);
     setCardPrize(card, day);
     return card;
+  }
+
+  function setCardArtwork(card, day) {
+    card.style.setProperty('--card-image', 'url("' + CARD_ASSET_BASE + '/day-' + pad(day) + '.png")');
   }
 
   function setCardPrize(card, day) {
     var prize = state.prizes[(day - 1) % state.prizes.length] || FALLBACK_PRIZES[(day - 1) % FALLBACK_PRIZES.length];
     var art = card.querySelector('.youcanwin-day-art');
     art.textContent = '';
-    if (prize && prize.icon) {
-      var image = document.createElement('img');
-      image.src = assetUrl(prize.icon);
-      image.alt = '';
-      image.loading = 'lazy';
-      art.appendChild(image);
-    }
     card.dataset.prizeTitle = prize && prize.title ? prize.title : '';
   }
 
@@ -576,29 +576,29 @@
       .youcanwin-calendar-rail-marker { position: absolute; top: 2px; left: 4%; width: 28px; height: 28px; border: 2px solid #d8f2ff; border-radius: 50%; background: #3478a7; box-shadow: 0 0 14px rgba(152, 220, 255, .6); transform: translateX(-50%); transition: left 260ms ease; }
       .youcanwin-calendar-status { min-height: 20px; margin: 0 0 12px; color: var(--calendar-muted); font-size: 12px; text-align: center; }
 
-      .youcanwin-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(116px, 1fr)); gap: clamp(6px, .8vw, 12px); }
-      .youcanwin-calendar-day { position: relative; display: grid; min-width: 0; min-height: 116px; padding: 10px; overflow: hidden; color: #1b4779; text-align: left; border: 1px solid rgba(238, 250, 255, .92); border-radius: 17px; background: linear-gradient(145deg, rgba(198, 233, 253, .88), rgba(87, 150, 198, .72)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34), inset 0 -24px 40px rgba(46, 113, 165, .32), 0 8px 18px rgba(0, 0, 0, .3); cursor: pointer; isolation: isolate; transition: transform 180ms ease, filter 180ms ease, opacity 180ms ease, box-shadow 180ms ease; }
+      .youcanwin-calendar-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(116px, 1fr)); gap: clamp(6px, .8vw, 12px); }
+      .youcanwin-calendar-day { position: relative; display: grid; min-width: 0; min-height: 116px; padding: 10px; overflow: hidden; color: #1b4779; text-align: left; border: 1px solid rgba(238, 250, 255, .92); border-radius: 17px; background-color: rgba(150, 205, 239, .86); background-image: var(--card-image); background-position: center; background-size: cover; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34), inset 0 -24px 40px rgba(46, 113, 165, .32), 0 8px 18px rgba(0, 0, 0, .3); cursor: pointer; isolation: isolate; transition: transform 180ms ease, filter 180ms ease, opacity 180ms ease, box-shadow 180ms ease; }
       .youcanwin-calendar-day:hover:not(:disabled), .youcanwin-calendar-day:focus-visible:not(:disabled) { z-index: 3; transform: translateY(-3px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 0 0 2px rgba(206, 240, 255, .55), 0 12px 26px rgba(0, 0, 0, .38); outline: none; }
       .youcanwin-calendar-day:disabled { cursor: default; }
       .youcanwin-calendar-day::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(135deg, rgba(255, 255, 255, .48), transparent 26%, transparent 72%, rgba(212, 243, 255, .5)); opacity: .7; }
       .youcanwin-calendar-day::after { content: ""; position: absolute; z-index: -1; right: -24px; bottom: -25px; width: 92px; height: 92px; border-radius: 50%; background: rgba(255, 255, 255, .22); filter: blur(12px); }
       .youcanwin-calendar-day.day-4 { grid-column: 4 / span 2; grid-row: 1 / span 2; min-height: 100%; }
-      .youcanwin-calendar-day.day-7 { grid-column: 7; grid-row: 1 / span 2; min-height: 100%; }
+      .youcanwin-calendar-day.day-7 { grid-column: 8; grid-row: 1 / span 2; min-height: 100%; }
       .youcanwin-calendar-day.day-20 { grid-column: 2 / span 2; grid-row: 4; }
-      .youcanwin-calendar-day.day-24 { grid-column: 6 / span 2; grid-row: 3 / span 2; min-height: 100%; }
-      .youcanwin-day-number { position: relative; z-index: 2; margin: auto; color: #244a7c; font-size: clamp(25px, 3vw, 42px); font-weight: 900; line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.45); }
-      .youcanwin-day-art { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; padding: 16%; opacity: .72; pointer-events: none; }
-      .youcanwin-day-art img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 7px 6px rgba(0, 24, 55, .36)); }
+      .youcanwin-calendar-day.day-24 { grid-column: 7 / span 2; grid-row: 3 / span 2; min-height: 100%; }
+      .youcanwin-day-number { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .youcanwin-day-art { display: none; }
       .youcanwin-day-status, .youcanwin-day-caption { position: absolute; z-index: 2; left: 10px; font-size: 9px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
       .youcanwin-day-status { top: 10px; }
       .youcanwin-day-caption { right: 10px; bottom: 10px; left: auto; color: rgba(28, 68, 111, .8); letter-spacing: .02em; text-transform: none; }
       .youcanwin-calendar-day.is-open { border-color: rgba(255, 247, 214, .95); background-color: rgba(164, 212, 242, .83); box-shadow: inset 0 0 0 1px rgba(255, 251, 228, .45), 0 0 0 2px rgba(255, 225, 136, .25), 0 0 24px rgba(142, 214, 255, .3); }
       .youcanwin-calendar-day.is-open .youcanwin-day-status { color: #87500d; }
       .youcanwin-calendar-day.is-locked { filter: saturate(.82); }
-      .youcanwin-calendar-day.is-past { color: #c4d2e0; border-color: rgba(173, 198, 219, .3); background: rgba(56, 75, 95, .75); box-shadow: inset 0 0 35px rgba(4, 16, 31, .5); filter: grayscale(.72); opacity: .74; }
+      .youcanwin-calendar-day.is-past { color: #c4d2e0; border-color: rgba(173, 198, 219, .3); background-color: rgba(56, 75, 95, .75); background-image: var(--card-image), linear-gradient(180deg, rgba(22, 34, 48, .52), rgba(22, 34, 48, .72)); background-blend-mode: saturation, multiply; box-shadow: inset 0 0 35px rgba(4, 16, 31, .5); filter: grayscale(.72); opacity: .74; }
       .youcanwin-calendar-day.is-past .youcanwin-day-number { color: #c3ced9; }
       .youcanwin-calendar-day.is-past .youcanwin-day-status, .youcanwin-calendar-day.is-past .youcanwin-day-caption { display: none; }
       .youcanwin-calendar-day.is-past .youcanwin-day-art { opacity: .18; }
+      .youcanwin-calendar-day.is-past::before { z-index: 3; inset: 0 0 auto; height: 30px; background: rgba(31, 45, 60, .76); opacity: 1; }
       .youcanwin-calendar-day.is-used { opacity: .62; filter: saturate(.48); }
       .youcanwin-calendar-day.is-used .youcanwin-day-status { color: #77551f; }
       .youcanwin-calendar-day.is-spinning { animation: youcanwin-card-pulse 800ms ease-in-out infinite alternate; }
